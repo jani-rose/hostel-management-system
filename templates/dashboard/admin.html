@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Warden & Admin{% endblock %}
+{% block page_heading %}Warden Dashboard{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    
+    <div class="col-lg-3 col-sm-6">
+        <div class="custom-card metric-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Total Students</span>
+                <i class="fa-solid fa-graduation-cap text-primary fs-3"></i>
+            </div>
+            <h2 class="metric-value text-light">{{ total_students }}</h2>
+            <a href="{% url 'admin_student_list' %}" class="text-secondary mt-2 text-decoration-none" style="font-size: 0.85rem;">
+                View All Students <i class="fa-solid fa-arrow-right-long ms-1 text-primary"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+        <div class="custom-card metric-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Total Hostels</span>
+                <i class="fa-solid fa-building text-info fs-3"></i>
+            </div>
+            <h2 class="metric-value text-light">{{ total_hostels }}</h2>
+            <a href="{% url 'hostel_list' %}" class="text-secondary mt-2 text-decoration-none" style="font-size: 0.85rem;">
+                Manage Hostels <i class="fa-solid fa-arrow-right-long ms-1 text-info"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+        <div class="custom-card metric-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Occupied Rooms</span>
+                <i class="fa-solid fa-door-closed text-success fs-3"></i>
+            </div>
+            <h2 class="metric-value text-light">{{ occupied_rooms }} <span class="fs-6 text-secondary">/ {{ total_rooms }}</span></h2>
+            <a href="{% url 'room_list' %}" class="text-secondary mt-2 text-decoration-none" style="font-size: 0.85rem;">
+                View Rooms <i class="fa-solid fa-arrow-right-long ms-1 text-success"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+        <div class="custom-card metric-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Available Rooms</span>
+                <i class="fa-solid fa-door-open text-warning fs-3"></i>
+            </div>
+            <h2 class="metric-value text-light">{{ available_rooms }}</h2>
+            <a href="{% url 'room_list' %}?occupy=available" class="text-secondary mt-2 text-decoration-none" style="font-size: 0.85rem;">
+                View Vacancies <i class="fa-solid fa-arrow-right-long ms-1 text-warning"></i>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main Body Area -->
+<div class="row g-4">
+    
+    <!-- Action Center (Pending Items) -->
+    <div class="col-lg-8">
+        <div class="custom-card h-100">
+            <h3 class="h5 fw-bold mb-4 d-flex align-items-center justify-content-between">
+                <span>Pending Approvals & Requests</span>
+                <i class="fa-solid fa-circle-exclamation text-primary"></i>
+            </h3>
+            
+            <div class="row g-3">
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border border-secondary rounded-3 bg-primary text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-secondary mb-1">Pending Complaints</div>
+                            <h4 class="fw-bold mb-0 text-warning fs-2">{{ pending_complaints }}</h4>
+                        </div>
+                        <a href="{% url 'admin_complaint_list' %}?status=Pending" class="btn btn-secondary btn-sm mt-3 w-100">Review</a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border border-secondary rounded-3 bg-primary text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-secondary mb-1">Leave Requests</div>
+                            <h4 class="fw-bold mb-0 text-info fs-2">{{ pending_leaves }}</h4>
+                        </div>
+                        <a href="{% url 'admin_leave_list' %}?status=Pending" class="btn btn-secondary btn-sm mt-3 w-100">Approve/Reject</a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border border-secondary rounded-3 bg-primary text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-secondary mb-1">Visitor Admissions</div>
+                            <h4 class="fw-bold mb-0 text-success fs-2">{{ pending_visitors }}</h4>
+                        </div>
+                        <a href="{% url 'admin_visitor_list' %}" class="btn btn-secondary btn-sm mt-3 w-100">Manage Visitors</a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border border-secondary rounded-3 bg-primary text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-secondary mb-1">Mess Changes</div>
+                            <h4 class="fw-bold mb-0 text-danger fs-2">{{ pending_mess_requests }}</h4>
+                        </div>
+                        <a href="{% url 'admin_mess_request_list' %}" class="btn btn-secondary btn-sm mt-3 w-100">Manage Mess</a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border border-secondary rounded-3 bg-primary text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-secondary mb-1">Room Transfers</div>
+                            <h4 class="fw-bold mb-0 text-indigo fs-2" style="color: var(--accent-indigo);">{{ pending_room_transfers }}</h4>
+                        </div>
+                        <a href="{% url 'admin_room_transfer_list' %}" class="btn btn-secondary btn-sm mt-3 w-100">Manage Transfers</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Board (Notice Board) -->
+    <div class="col-lg-4">
+        <div class="custom-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-bullhorn text-warning"></i> Notices
+                </h3>
+                <a href="{% url 'notice_add' %}" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-plus me-1"></i> Post
+                </a>
+            </div>
+            
+            <div class="notice-list">
+                {% for notice in recent_notices %}
+                    <div class="notice-item p-3 border-secondary bg-primary mb-3" style="border-radius: 8px;">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <a href="{% url 'notice_detail' notice.pk %}" class="fw-semibold text-decoration-none text-light text-truncate" style="max-width: 180px;">{{ notice.title }}</a>
+                            <small class="text-secondary" style="font-size: 0.75rem;">{{ notice.created_at|date:"d M" }}</small>
+                        </div>
+                        <p class="text-secondary mb-0 text-truncate" style="font-size: 0.85rem;">{{ notice.content }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary py-4 mb-0 text-center">No notices posted.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

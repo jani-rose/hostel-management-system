@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Manage Leaves - Hostel Management System{% endblock %}
+{% block page_heading %}Leave Requests{% endblock %}
+
+{% block content %}
+<!-- Filtering card -->
+<div class="custom-card mb-4">
+    <form method="get" action="{% url 'admin_leave_list' %}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Filter by Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                    <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-8 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter Requests</button>
+            <a href="{% url 'admin_leave_list' %}" class="btn btn-secondary" title="Reset Filters"><i class="fa-solid fa-arrows-rotate"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Leaves Table -->
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Room</th>
+                <th>Leave Duration</th>
+                <th>Destination</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in leaves %}
+            <tr>
+                <td>
+                    <span class="fw-bold d-block">{{ request.student.user.get_full_name|default:request.student.user.username }}</span>
+                    <small class="text-secondary">{{ request.student.register_number }}</small>
+                </td>
+                <td>
+                    {% if request.student.room %}
+                        <span class="fw-semibold">{{ request.student.room.room_number }}</span>
+                    {% else %}
+                        <span class="text-muted italic">-</span>
+                    {% endif %}
+                </td>
+                <td class="fw-semibold text-light">{{ request.from_date }} to {{ request.to_date }}</td>
+                <td>{{ request.destination }}</td>
+                <td>
+                    <span title="{{ request.reason }}">{{ request.reason|truncatechars:30 }}</span>
+                </td>
+                <td>
+                    <span class="badge-status badge-status-{{ request.status|lower }}">
+                        {{ request.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if request.status == 'Pending' %}
+                    <div class="d-flex gap-2">
+                        <form action="{% url 'admin_leave_status' request.pk 'approve' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm px-3">Approve</button>
+                        </form>
+                        <form action="{% url 'admin_leave_status' request.pk 'reject' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm px-3">Reject</button>
+                        </form>
+                    </div>
+                    {% else %}
+                        <span class="text-muted italic">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-arrow-right-from-bracket fs-2 text-secondary mb-3 d-block"></i>
+                    No leave requests found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

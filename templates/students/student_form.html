@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Edit Student Profile - Hostel Management System{% endblock %}
+{% block page_heading %}{% if user.is_staff %}Edit Student Record{% else %}Edit Profile{% endif %}{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 800px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">Profile Settings</h2>
+        <p class="text-secondary mb-0">Update personal info and configurations</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2" role="alert" style="background-color: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--danger); font-size: 0.875rem;">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+            
+            <!-- User account details -->
+            <div class="col-md-6">
+                <label for="id_first_name" class="form-label">First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <small class="text-danger">{{ form.first_name.errors.0 }}</small>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+                <label for="id_last_name" class="form-label">Last Name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <small class="text-danger">{{ form.last_name.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_email" class="form-label">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <small class="text-danger">{{ form.email.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_register_number" class="form-label">Register Number</label>
+                {{ form.register_number }}
+                {% if form.register_number.errors %}
+                    <small class="text-danger">{{ form.register_number.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_phone" class="form-label">Phone Number</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    <small class="text-danger">{{ form.phone.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_gender" class="form-label">Gender</label>
+                {{ form.gender }}
+                {% if form.gender.errors %}
+                    <small class="text-danger">{{ form.gender.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_department" class="form-label">Department</label>
+                {{ form.department }}
+                {% if form.department.errors %}
+                    <small class="text-danger">{{ form.department.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_year" class="form-label">Year of Study</label>
+                {{ form.year }}
+                {% if form.year.errors %}
+                    <small class="text-danger">{{ form.year.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <!-- Parent Information -->
+            <div class="col-12 mt-4 border-top border-secondary pt-3">
+                <h3 class="h6 fw-bold text-secondary uppercase mb-3">Guardian Details</h3>
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_parent_name" class="form-label">Parent / Guardian Name</label>
+                {{ form.parent_name }}
+                {% if form.parent_name.errors %}
+                    <small class="text-danger">{{ form.parent_name.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="id_parent_phone" class="form-label">Parent Phone Number</label>
+                {{ form.parent_phone }}
+                {% if form.parent_phone.errors %}
+                    <small class="text-danger">{{ form.parent_phone.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="col-12">
+                <label for="id_address" class="form-label">Permanent Address</label>
+                {{ form.address }}
+                {% if form.address.errors %}
+                    <small class="text-danger">{{ form.address.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <!-- Image upload -->
+            <div class="col-12">
+                <label for="id_photo" class="form-label">Profile Photo</label>
+                {{ form.photo }}
+                {% if form.photo.errors %}
+                    <small class="text-danger">{{ form.photo.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <!-- Admin-Only Assignment settings -->
+            {% if form.room or form.mess %}
+            <div class="col-12 mt-4 border-top border-secondary pt-3">
+                <h3 class="h6 fw-bold text-secondary uppercase mb-3">Hostel Allocations (Admin Only)</h3>
+            </div>
+            
+            {% if form.room %}
+            <div class="col-md-6">
+                <label for="id_room" class="form-label">Room Allocation</label>
+                {{ form.room }}
+                {% if form.room.errors %}
+                    <small class="text-danger">{{ form.room.errors.0 }}</small>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if form.mess %}
+            <div class="col-md-6">
+                <label for="id_mess" class="form-label">Mess Assignment</label>
+                {{ form.mess }}
+                {% if form.mess.errors %}
+                    <small class="text-danger">{{ form.mess.errors.0 }}</small>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endif %}
+
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            {% if user.is_staff and student.pk %}
+                <a href="{% url 'admin_student_detail' student.pk %}" class="btn btn-secondary px-4">Cancel</a>
+            {% else %}
+                <a href="{% url 'profile_detail' %}" class="btn btn-secondary px-4">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

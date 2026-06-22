@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Student Details - {{ student.user.get_full_name|default:student.user.username }}{% endblock %}
+{% block page_heading %}{% if is_own_profile %}My Profile{% else %}Student Profile{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    
+    <!-- Profile summary card -->
+    <div class="col-lg-4 col-md-5">
+        <div class="custom-card text-center mb-4">
+            <div class="d-flex flex-column align-items-center">
+                <div class="profile-photo-container">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="Profile Photo" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="profile-photo-placeholder">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h3 class="h5 fw-bold mb-1">{{ student.user.get_full_name|default:student.user.username }}</h3>
+                <p class="text-secondary mb-3">{{ student.register_number|default:"No Register Number Set" }}</p>
+                <div class="badge bg-secondary py-2 px-3 border border-secondary mb-3">
+                    {{ student.get_year_display|default:"Year not set" }} | {{ student.department|default:"Dept not set" }}
+                </div>
+            </div>
+
+            <div class="text-start border-top border-secondary pt-3 mt-2" style="font-size: 0.9rem;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Username:</span>
+                    <span>{{ student.user.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Email:</span>
+                    <span>{{ student.user.email }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Phone:</span>
+                    <span>{{ student.phone|default:"-" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Gender:</span>
+                    <span>{{ student.gender|default:"-" }}</span>
+                </div>
+                
+                <div class="text-center mt-4">
+                    {% if is_own_profile %}
+                        <a href="{% url 'profile_edit' %}" class="btn btn-primary w-100"><i class="fa-solid fa-pen-to-square me-1"></i> Edit Profile</a>
+                    {% else %}
+                        <a href="{% url 'admin_student_edit' student.pk %}" class="btn btn-primary w-100"><i class="fa-solid fa-user-gear me-1"></i> Edit Profile & Room</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Room & Mess assignment card -->
+        <div class="custom-card">
+            <h3 class="h6 fw-bold mb-3 uppercase tracking-wider text-secondary">Allocation Details</h3>
+            
+            <div class="mb-3">
+                <div class="text-secondary mb-1">Hostel Room</div>
+                {% if student.room %}
+                    <div class="fw-bold">{{ student.room.hostel.name }}</div>
+                    <div>Room {{ student.room.room_number }} (Floor {{ student.room.floor }})</div>
+                {% else %}
+                    <span class="text-muted italic">No room allocated</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="text-secondary mb-1">Mess Assignment</div>
+                {% if student.mess %}
+                    <div class="fw-bold text-success"><i class="fa-solid fa-utensils me-1"></i> {{ student.mess.name }}</div>
+                {% else %}
+                    <span class="text-muted italic">No mess assigned</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Student details card / tabs -->
+    <div class="col-lg-8 col-md-7">
+        
+        <!-- General Info card -->
+        <div class="custom-card mb-4">
+            <h3 class="h5 fw-bold mb-4 border-bottom border-secondary pb-2">Profile Details</h3>
+            
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="text-secondary mb-1">Parent / Guardian Name</div>
+                    <div class="fw-semibold text-light">{{ student.parent_name|default:"-" }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-secondary mb-1">Parent Phone Number</div>
+                    <div class="fw-semibold text-light">{{ student.parent_phone|default:"-" }}</div>
+                </div>
+                <div class="col-12 mt-3">
+                    <div class="text-secondary mb-1">Permanent Address</div>
+                    <p class="text-light mb-0" style="white-space: pre-line;">{{ student.address|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if not is_own_profile %}
+        <!-- Admin-Only Activities tabs -->
+        <div class="custom-card">
+            <h3 class="h5 fw-bold mb-4">Student Activity History</h3>
+            
+            <ul class="nav nav-tabs border-secondary mb-3" id="historyTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active text-light bg-transparent border-0 border-bottom" id="admin-complaints-tab" data-bs-toggle="tab" data-bs-target="#admin-complaints" type="button" role="tab">Complaints</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-light bg-transparent border-0 border-bottom" id="admin-leaves-tab" data-bs-toggle="tab" data-bs-target="#admin-leaves" type="button" role="tab">Leaves</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-light bg-transparent border-0 border-bottom" id="admin-visitors-tab" data-bs-toggle="tab" data-bs-target="#admin-visitors" type="button" role="tab">Visitors</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="historyTabContent">
+                
+                <!-- Complaints -->
+                <div class="tab-pane fade show active" id="admin-complaints" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for complaint in complaints %}
+                                <tr>
+                                    <td><a href="{% url 'admin_complaint_edit' complaint.pk %}" class="text-light text-decoration-none fw-semibold">{{ complaint.title }}</a></td>
+                                    <td>{{ complaint.category }}</td>
+                                    <td>{{ complaint.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ complaint.status|lower|cut:' ' }}">
+                                            {{ complaint.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-4">No complaint history found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leaves -->
+                <div class="tab-pane fade" id="admin-leaves" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Duration</th>
+                                    <th>Destination</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in leaves %}
+                                <tr>
+                                    <td>{{ request.from_date }} to {{ request.to_date }}</td>
+                                    <td>{{ request.destination }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ request.status|lower }}">
+                                            {{ request.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-secondary py-4">No leave request history found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Visitors -->
+                <div class="tab-pane fade" id="admin-visitors" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Visitor Name</th>
+                                    <th>Relationship</th>
+                                    <th>Visit Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in visitors %}
+                                <tr>
+                                    <td>{{ request.visitor_name }}</td>
+                                    <td>{{ request.relationship }}</td>
+                                    <td>{{ request.visit_date }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ request.status|lower }}">
+                                            {{ request.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-4">No visitor logs found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

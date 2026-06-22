@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Lodge Complaint - Hostel Management System{% endblock %}
+{% block page_heading %}Lodge Complaint{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">Register a Complaint</h2>
+        <p class="text-secondary mb-0">Please fill out this form to request maintenance or report an issue.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_title" class="form-label">Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <small class="text-danger d-block mt-1">{{ form.title.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_category" class="form-label">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+                <small class="text-danger d-block mt-1">{{ form.category.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_description" class="form-label">Detailed Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <small class="text-danger d-block mt-1">{{ form.description.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Submit Complaint</button>
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

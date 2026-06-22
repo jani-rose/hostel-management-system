@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Complaint Details - {{ complaint.title }}{% endblock %}
+{% block page_heading %}Complaint Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    
+    <!-- Complaint description block -->
+    <div class="col-lg-7">
+        <div class="custom-card accented h-100">
+            <div class="d-flex justify-content-between align-items-start border-bottom border-secondary pb-3 mb-4">
+                <div>
+                    <h2 class="h5 fw-bold text-light mb-1">{{ complaint.title }}</h2>
+                    <small class="text-secondary">Category: <span class="text-light fw-semibold">{{ complaint.category }}</span></small>
+                </div>
+                <span class="badge-status badge-status-{{ complaint.status|lower|cut:' ' }}">
+                    {{ complaint.status }}
+                </span>
+            </div>
+
+            <div class="text-secondary mb-2">Description</div>
+            <div class="p-3 border border-secondary rounded-3 bg-primary text-light mb-4" style="min-height: 120px; white-space: pre-wrap;">
+                {{ complaint.description }}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center" style="font-size: 0.85rem;">
+                <span class="text-secondary"><i class="fa-regular fa-clock me-1"></i> Logged: {{ complaint.created_at|date:"d M Y, h:i A" }}</span>
+                {% if is_admin %}
+                    <a href="{% url 'admin_complaint_list' %}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Complaints</a>
+                {% else %}
+                    <a href="{% url 'complaint_list' %}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Complaints</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Student details and admin actions block -->
+    <div class="col-lg-5">
+        
+        <!-- Student summary block -->
+        <div class="custom-card mb-4">
+            <h3 class="h6 fw-bold text-secondary uppercase mb-3">Lodged By</h3>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div style="width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background-color: var(--bg-tertiary);" class="border border-secondary">
+                    {% if complaint.student.photo %}
+                        <img src="{{ complaint.student.photo.url }}" alt="" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <span class="fw-bold d-block text-light">{{ complaint.student.user.get_full_name|default:complaint.student.user.username }}</span>
+                    <small class="text-secondary">Register No: {{ complaint.student.register_number|default:"-" }}</small>
+                </div>
+            </div>
+            
+            <div class="bg-primary p-3 rounded-3 border border-secondary" style="font-size: 0.875rem;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Room:</span>
+                    <span>Room {{ complaint.student.room.room_number|default:"-" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Contact Phone:</span>
+                    <span>{{ complaint.student.phone|default:"-" }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if is_admin %}
+        <!-- Update Status block (Admin Only) -->
+        <div class="custom-card">
+            <h3 class="h6 fw-bold text-secondary uppercase mb-3">Update Complaint Status</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    {{ form.status }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-floppy-disk me-1"></i> Update Status</button>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

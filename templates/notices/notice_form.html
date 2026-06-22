@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Notice{% else %}Create Notice{% endif %} - Hostel Management System{% endblock %}
+{% block page_heading %}{% if object %}Edit Announcement{% else %}New Announcement{% endif %}{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 700px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">{% if object %}Modify Announcement{% else %}Publish Announcement{% endif %}</h2>
+        <p class="text-secondary mb-0">Fill in the fields to broadcast a notice to all students</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_title" class="form-label">Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <small class="text-danger d-block mt-1">{{ form.title.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_content" class="form-label">Content</label>
+            {{ form.content }}
+            {% if form.content.errors %}
+                <small class="text-danger d-block mt-1">{{ form.content.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Publish</button>
+            <a href="{% url 'notice_list' %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

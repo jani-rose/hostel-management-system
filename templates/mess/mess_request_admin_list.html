@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Manage Mess Requests - Hostel Management System{% endblock %}
+{% block page_heading %}Mess Change Requests{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-secondary mb-0">Approve or reject student requests to transfer dining mess blocks</p>
+</div>
+
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Current Mess</th>
+                <th>Requested Mess</th>
+                <th>Reason</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>
+                    <span class="fw-bold d-block">{{ req.student.user.get_full_name|default:req.student.user.username }}</span>
+                    <small class="text-secondary">{{ req.student.register_number }}</small>
+                </td>
+                <td class="fw-semibold text-secondary">{{ req.current_mess.name|default:"Not Assigned" }}</td>
+                <td class="fw-bold text-primary">{{ req.requested_mess.name }}</td>
+                <td>
+                    <span title="{{ req.reason }}">{{ req.reason|truncatechars:35 }}</span>
+                </td>
+                <td>{{ req.created_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <span class="badge-status badge-status-{{ req.status|lower }}">
+                        {{ req.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if req.status == 'Pending' %}
+                    <div class="d-flex gap-2">
+                        <form action="{% url 'admin_mess_request_status' req.pk 'approve' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm px-3">Approve</button>
+                        </form>
+                        <form action="{% url 'admin_mess_request_status' req.pk 'reject' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm px-3">Reject</button>
+                        </form>
+                    </div>
+                    {% else %}
+                        <span class="text-muted italic">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-utensils fs-2 text-secondary mb-3 d-block"></i>
+                    No mess change requests pending or logged.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

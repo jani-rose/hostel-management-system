@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Mess Changes - Hostel Management System{% endblock %}
+{% block page_heading %}My Mess Requests{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-secondary mb-0">Track and request changes to your dining hall mess assignment</p>
+    <a href="{% url 'mess_request_add' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Request Mess Change
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Current Mess</th>
+                <th>Requested Mess</th>
+                <th>Reason</th>
+                <th>Request Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.current_mess.name|default:"Not Assigned" }}</td>
+                <td class="fw-bold text-primary">{{ req.requested_mess.name }}</td>
+                <td>{{ req.reason|truncatechars:40 }}</td>
+                <td>{{ req.created_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <span class="badge-status badge-status-{{ req.status|lower }}">
+                        {{ req.status }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-utensils fs-2 text-secondary mb-3 d-block"></i>
+                    No mess change requests logged.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

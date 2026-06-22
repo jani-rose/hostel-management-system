@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register Student - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card text-center" style="max-width: 550px;">
+        
+        <div class="mb-4">
+            <i class="fa-solid fa-user-plus fs-1 text-primary mb-3"></i>
+            <h2 class="h3 font-heading fw-bold">Student Registration</h2>
+            <p class="text-secondary">Create a new account to access hostel features</p>
+        </div>
+
+        <form method="post" action="{% url 'register' %}" class="text-start">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2" role="alert" style="background-color: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--danger); font-size: 0.875rem;">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <small class="text-danger">{{ field.errors.0 }}</small>
+                {% endif %}
+                {% if field.help_text %}
+                    <small class="text-secondary d-block mt-1" style="font-size: 0.75rem;">{{ field.help_text|safe }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary w-100 py-3 mb-3">Register Account</button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top border-secondary text-secondary">
+            Already have an account? <a href="{% url 'login' %}" class="text-primary fw-semibold text-decoration-none">Sign In</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Manage Hostels - Hostel Management System{% endblock %}
+{% block page_heading %}Hostel Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-secondary mb-0">Overview of all registered hostels and warden allocations</p>
+    <a href="{% url 'hostel_add' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Add Hostel
+    </a>
+</div>
+
+<div class="row g-4">
+    {% for hostel in hostels %}
+    <div class="col-md-6 col-lg-4">
+        <div class="custom-card accented h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="h5 fw-bold text-light mb-1">{{ hostel.name }}</h3>
+                <small class="text-secondary d-block mb-3">Capacity: {{ hostel.capacity }} students</small>
+                
+                <div class="bg-primary p-3 rounded-3 border border-secondary mb-3" style="font-size: 0.9rem;">
+                    <div class="mb-2">
+                        <span class="text-secondary">Warden:</span>
+                        <div class="fw-semibold text-light">{{ hostel.warden_name }}</div>
+                    </div>
+                    <div>
+                        <span class="text-secondary">Contact:</span>
+                        <div class="fw-semibold text-light">{{ hostel.warden_phone }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2 border-top border-secondary pt-3 mt-3">
+                <a href="{% url 'hostel_detail' hostel.pk %}" class="btn btn-primary btn-sm flex-grow-1 py-2">
+                    <i class="fa-solid fa-eye me-1"></i> View Rooms
+                </a>
+                <a href="{% url 'hostel_edit' hostel.pk %}" class="btn btn-secondary btn-sm py-2" title="Edit">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                <a href="{% url 'hostel_delete' hostel.pk %}" class="btn btn-outline-danger btn-sm py-2" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="custom-card text-center py-5">
+            <i class="fa-solid fa-building text-secondary fs-1 mb-3"></i>
+            <h4 class="text-light">No Hostels</h4>
+            <p class="text-secondary mb-0">No hostels have been created yet. <a href="{% url 'hostel_add' %}" class="text-primary text-decoration-none">Add the first hostel.</a></p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

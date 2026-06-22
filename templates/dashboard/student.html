@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Student{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    
+    <!-- Profile and Room Assignment Overview -->
+    <div class="col-lg-4 col-md-5">
+        
+        <!-- Profile Card -->
+        <div class="custom-card mb-4 text-center">
+            <div class="d-flex flex-column align-items-center">
+                <div class="profile-photo-container">
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="Profile Photo" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="profile-photo-placeholder">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h3 class="h5 fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3>
+                <p class="text-secondary mb-3">{{ student.register_number|default:"No Register Number Set" }}</p>
+                <div class="badge bg-secondary py-2 px-3 border border-secondary mb-3">
+                    {{ student.get_year_display|default:"Year not set" }} | {{ student.department|default:"Dept not set" }}
+                </div>
+            </div>
+            
+            <div class="text-start border-top border-secondary pt-3 mt-2" style="font-size: 0.9rem;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary"><i class="fa-solid fa-phone me-2"></i> Phone:</span>
+                    <span>{{ student.phone|default:"-" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary"><i class="fa-solid fa-utensils me-2"></i> Current Mess:</span>
+                    <span>{{ student.mess.name|default:"Not assigned" }}</span>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'profile_detail' %}" class="btn btn-secondary btn-sm w-100">
+                        <i class="fa-solid fa-gear me-1"></i> Manage Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Information Card -->
+        <div class="custom-card accented">
+            <h3 class="h5 fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span>Room Assignment</span>
+                <i class="fa-solid fa-door-closed text-primary"></i>
+            </h3>
+            
+            {% if room %}
+                <div class="mb-3">
+                    <div class="text-secondary mb-1">Hostel & Room</div>
+                    <div class="fs-5 fw-bold">{{ room.hostel.name }} — Room {{ room.room_number }}</div>
+                    <small class="text-secondary">Floor {{ room.floor }}</small>
+                </div>
+                
+                <div class="border-top border-secondary pt-3 mt-3">
+                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
+                        <span class="text-secondary">Warden Name:</span>
+                        <span>{{ room.hostel.warden_name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
+                        <span class="text-secondary">Warden Phone:</span>
+                        <span>{{ room.hostel.warden_phone }}</span>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'my_room' %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fa-solid fa-circle-info me-1"></i> View Room Details
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fa-solid fa-triangle-exclamation text-warning fs-1 mb-3"></i>
+                    <p class="text-secondary mb-0">No room allocated yet.</p>
+                    <small class="text-muted d-block mt-2">Please contact administration or wait for room allocation.</small>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Active requests and Notices -->
+    <div class="col-lg-8 col-md-7">
+        
+        <!-- Notice Board -->
+        <div class="custom-card mb-4">
+            <h3 class="h5 fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-warning"></i> Recent Announcements
+            </h3>
+            <div class="notice-list">
+                {% for notice in recent_notices %}
+                    <div class="notice-item">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <a href="{% url 'notice_detail' notice.pk %}" class="fw-bold text-decoration-none text-light">{{ notice.title }}</a>
+                            <small class="text-secondary">{{ notice.created_at|date:"d M Y" }}</small>
+                        </div>
+                        <p class="text-secondary mb-0 text-truncate" style="font-size: 0.9rem;">{{ notice.content }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary py-3 mb-0 text-center">No notices posted on the board yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Student Requests Status Section -->
+        <div class="custom-card">
+            <h3 class="h5 fw-bold mb-4">Your Recent Actions & Requests</h3>
+            
+            <ul class="nav nav-tabs border-secondary mb-3" id="requestsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active text-light bg-transparent border-0 border-bottom" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints" type="button" role="tab">Complaints</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-light bg-transparent border-0 border-bottom" id="leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button" role="tab">Leaves</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-light bg-transparent border-0 border-bottom" id="visitors-tab" data-bs-toggle="tab" data-bs-target="#visitors" type="button" role="tab">Visitors</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-light bg-transparent border-0 border-bottom" id="transfers-tab" data-bs-toggle="tab" data-bs-target="#transfers" type="button" role="tab">Transfers</button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="requestsTabContent">
+                
+                <!-- Complaints Tab -->
+                <div class="tab-pane fade show active" id="complaints" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for complaint in active_complaints %}
+                                <tr>
+                                    <td><a href="{% url 'complaint_detail' complaint.pk %}" class="text-light text-decoration-none fw-semibold">{{ complaint.title }}</a></td>
+                                    <td>{{ complaint.category }}</td>
+                                    <td>{{ complaint.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ complaint.status|lower|cut:' ' }}">
+                                            {{ complaint.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-4">No complaints submitted. <a href="{% url 'complaint_add' %}" class="text-primary text-decoration-none">Lodge a complaint now.</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leaves Tab -->
+                <div class="tab-pane fade" id="leaves" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Duration</th>
+                                    <th>Destination</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_leaves %}
+                                <tr>
+                                    <td>{{ request.from_date }} to {{ request.to_date }}</td>
+                                    <td>{{ request.destination }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ request.status|lower }}">
+                                            {{ request.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-secondary py-4">No leave requests found. <a href="{% url 'leave_add' %}" class="text-primary text-decoration-none">Request leave.</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Visitors Tab -->
+                <div class="tab-pane fade" id="visitors" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Visitor Name</th>
+                                    <th>Relationship</th>
+                                    <th>Visit Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_visitors %}
+                                <tr>
+                                    <td>{{ request.visitor_name }}</td>
+                                    <td>{{ request.relationship }}</td>
+                                    <td>{{ request.visit_date }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ request.status|lower }}">
+                                            {{ request.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-4">No visitor requests found. <a href="{% url 'visitor_add' %}" class="text-primary text-decoration-none">Register visitor.</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Room Transfer Tab -->
+                <div class="tab-pane fade" id="transfers" role="tabpanel">
+                    <div class="table-responsive border-0">
+                        <table class="table custom-table text-light">
+                            <thead>
+                                <tr>
+                                    <th>Requested Room</th>
+                                    <th>Request Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_room_transfers %}
+                                <tr>
+                                    <td>Room {{ request.requested_room.room_number }}</td>
+                                    <td>{{ request.created_at|date:"d M Y" }}</td>
+                                    <td>
+                                        <span class="badge-status badge-status-{{ request.status|lower }}">
+                                            {{ request.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-secondary py-4">No room transfer requests found. <a href="{% url 'room_transfer_add' %}" class="text-primary text-decoration-none">Request room transfer.</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

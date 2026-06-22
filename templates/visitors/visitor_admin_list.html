@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manage Visitors - Hostel Management System{% endblock %}
+{% block page_heading %}Visitor Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-secondary mb-0">Manage visitor logs, check-in/check-out times, and requests</p>
+</div>
+
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Visitor</th>
+                <th>Student info</th>
+                <th>Visit Date</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in visitors %}
+            <tr>
+                <td>
+                    <span class="fw-bold d-block text-light">{{ request.visitor_name }}</span>
+                    <small class="text-secondary">{{ request.relationship }} | {{ request.phone }}</small>
+                </td>
+                <td>
+                    <span class="fw-bold d-block">{{ request.student.user.get_full_name|default:request.student.user.username }}</span>
+                    <small class="text-secondary">Room: {{ request.student.room.room_number|default:"-" }}</small>
+                </td>
+                <td>{{ request.visit_date }}</td>
+                <td>{{ request.check_in|default:"-" }}</td>
+                <td>{{ request.check_out|default:"-" }}</td>
+                <td>
+                    <span class="badge-status badge-status-{{ request.status|lower }}">
+                        {{ request.status }}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        {% if request.status == 'Pending' %}
+                            <form action="{% url 'admin_visitor_status' request.pk 'approve' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm px-3">Approve</button>
+                            </form>
+                            <form action="{% url 'admin_visitor_status' request.pk 'reject' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm px-3">Reject</button>
+                            </form>
+                        {% elif request.status == 'Approved' and not request.check_in %}
+                            <form action="{% url 'admin_visitor_status' request.pk 'check_in' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm px-3"><i class="fa-solid fa-right-to-bracket me-1"></i> Check In</button>
+                            </form>
+                        {% elif request.status == 'Approved' and request.check_in and not request.check_out %}
+                            <form action="{% url 'admin_visitor_status' request.pk 'check_out' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-warning btn-sm px-3 text-dark"><i class="fa-solid fa-right-from-bracket me-1"></i> Check Out</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted italic">-</span>
+                        {% endif %}
+                        <a href="{% url 'admin_visitor_edit' request.pk %}" class="btn btn-secondary btn-sm" title="Edit Form"><i class="fa-solid fa-pen"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-user-clock fs-2 text-secondary mb-3 d-block"></i>
+                    No visitor records logged.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Manage Students - Hostel Management System{% endblock %}
+{% block page_heading %}Student Records{% endblock %}
+
+{% block content %}
+<div class="custom-card mb-4">
+    <div class="row align-items-center g-3">
+        
+        <!-- Search bar -->
+        <div class="col-md-8">
+            <form method="get" action="{% url 'admin_student_list' %}" class="d-flex gap-2">
+                <div class="input-group">
+                    <span class="input-group-text bg-primary border-secondary text-secondary" style="border-radius: 10px 0 0 10px;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" name="search" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search by name, register number or department..." style="border-radius: 0 10px 10px 0;">
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+                {% if search_query %}
+                    <a href="{% url 'admin_student_list' %}" class="btn btn-secondary"><i class="fa-solid fa-xmark"></i></a>
+                {% endif %}
+            </form>
+        </div>
+        
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Register No.</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Room</th>
+                <th>Mess</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background-color: var(--bg-tertiary);" class="border border-secondary">
+                            {% if student.photo %}
+                                <img src="{{ student.photo.url }}" alt="" class="w-100 h-100 object-fit-cover">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span class="fw-bold d-block">{{ student.user.get_full_name|default:student.user.username }}</span>
+                            <small class="text-secondary">{{ student.user.email }}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ student.register_number|default:"-" }}</td>
+                <td>{{ student.department|default:"-" }}</td>
+                <td>{{ student.get_year_display|default:"-" }}</td>
+                <td>
+                    {% if student.room %}
+                        <span class="text-light fw-semibold">{{ student.room.room_number }}</span>
+                        <small class="text-secondary d-block" style="font-size: 0.75rem;">{{ student.room.hostel.name }}</small>
+                    {% else %}
+                        <span class="text-muted italic">Unallocated</span>
+                    {% endif %}
+                </td>
+                <td>{{ student.mess.name|default:"-" }}</td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'admin_student_detail' student.pk %}" class="btn btn-secondary btn-sm px-3 py-1">
+                            <i class="fa-solid fa-eye me-1"></i> View
+                        </a>
+                        <a href="{% url 'admin_student_edit' student.pk %}" class="btn btn-primary btn-sm px-3 py-1">
+                            <i class="fa-solid fa-pen me-1"></i> Edit
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-secondary py-5">No student records found matching the query.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link bg-secondary border-secondary text-light" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+            </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link bg-primary border-primary">{{ page_obj.number }}</span>
+        </li>
+        
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link bg-secondary border-secondary text-light" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

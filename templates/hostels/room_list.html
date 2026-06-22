@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Manage Rooms - Hostel Management System{% endblock %}
+{% block page_heading %}Rooms Management{% endblock %}
+
+{% block content %}
+<!-- Filtering card -->
+<div class="custom-card mb-4">
+    <form method="get" action="{% url 'room_list' %}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Filter by Hostel</label>
+            <select name="hostel" class="form-select">
+                <option value="">All Hostels</option>
+                {% for hostel in hostels %}
+                    <option value="{{ hostel.pk }}" {% if selected_hostel == hostel.pk|stringformat:"s" %}selected{% endif %}>{{ hostel.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="col-md-4">
+            <label class="form-label">Search Room Number</label>
+            <input type="text" name="room_number" value="{{ selected_room_number }}" class="form-control" placeholder="Room number...">
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter Rooms</button>
+            <a href="{% url 'room_list' %}" class="btn btn-secondary" title="Reset Filters"><i class="fa-solid fa-arrows-rotate"></i></a>
+            <a href="{% url 'room_add' %}" class="btn btn-primary" title="Add Room"><i class="fa-solid fa-plus"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Rooms Table -->
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Hostel</th>
+                <th>Room No.</th>
+                <th>Floor</th>
+                <th>Capacity</th>
+                <th>Occupancy Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for room in rooms %}
+            <tr>
+                <td>{{ room.hostel.name }}</td>
+                <td class="fw-bold">Room {{ room.room_number }}</td>
+                <td>Floor {{ room.floor }}</td>
+                <td>{{ room.capacity }} students</td>
+                <td>
+                    {% if room.occupancy >= room.capacity %}
+                        <span class="badge bg-danger py-2 px-3">Full ({{ room.occupancy }}/{{ room.capacity }})</span>
+                    {% elif room.occupancy == 0 %}
+                        <span class="badge bg-success py-2 px-3">Vacant (0/{{ room.capacity }})</span>
+                    {% else %}
+                        <span class="badge bg-warning py-2 px-3 text-dark">Available ({{ room.occupancy }}/{{ room.capacity }})</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'room_detail' room.pk %}" class="btn btn-secondary btn-sm px-3">
+                            <i class="fa-solid fa-eye me-1"></i> Details
+                        </a>
+                        {% if room.occupancy < room.capacity %}
+                        <a href="{% url 'room_allocate' room.pk %}" class="btn btn-primary btn-sm px-3">
+                            <i class="fa-solid fa-user-plus me-1"></i> Allocate
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'room_edit' room.pk %}" class="btn btn-secondary btn-sm" title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{% url 'room_delete' room.pk %}" class="btn btn-outline-danger btn-sm" title="Delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-secondary py-5">No rooms found. <a href="{% url 'room_add' %}" class="text-primary text-decoration-none">Create a room now.</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

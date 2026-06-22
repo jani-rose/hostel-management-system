@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Hostel{% else %}Add Hostel{% endif %} - Hostel Management System{% endblock %}
+{% block page_heading %}{% if object %}Edit Hostel{% else %}New Hostel{% endif %}{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">{% if object %}Modify Hostel Settings{% else %}Add New Hostel{% endif %}</h2>
+        <p class="text-secondary mb-0">Fill in the fields below to register or edit a hostel block</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_name" class="form-label">Hostel Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <small class="text-danger d-block mt-1">{{ form.name.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_warden_name" class="form-label">Warden Name</label>
+            {{ form.warden_name }}
+            {% if form.warden_name.errors %}
+                <small class="text-danger d-block mt-1">{{ form.warden_name.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_warden_phone" class="form-label">Warden Phone Number</label>
+            {{ form.warden_phone }}
+            {% if form.warden_phone.errors %}
+                <small class="text-danger d-block mt-1">{{ form.warden_phone.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_capacity" class="form-label">Total Student Capacity</label>
+            {{ form.capacity }}
+            {% if form.capacity.errors %}
+                <small class="text-danger d-block mt-1">{{ form.capacity.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Save Hostel</button>
+            <a href="{% url 'hostel_list' %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

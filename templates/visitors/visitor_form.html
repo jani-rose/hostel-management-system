@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Register Visitor - Hostel Management System{% endblock %}
+{% block page_heading %}Register Visitor{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">Submit Visitor Permission Request</h2>
+        <p class="text-secondary mb-0">Provide visitor information and visit date to request gate pass permission.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_visitor_name" class="form-label">Visitor Full Name</label>
+            {{ form.visitor_name }}
+            {% if form.visitor_name.errors %}
+                <small class="text-danger d-block mt-1">{{ form.visitor_name.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_relationship" class="form-label">Relationship to Student</label>
+            {{ form.relationship }}
+            {% if form.relationship.errors %}
+                <small class="text-danger d-block mt-1">{{ form.relationship.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_phone" class="form-label">Visitor Phone Number</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+                <small class="text-danger d-block mt-1">{{ form.phone.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_visit_date" class="form-label">Date of Visit</label>
+            {{ form.visit_date }}
+            {% if form.visit_date.errors %}
+                <small class="text-danger d-block mt-1">{{ form.visit_date.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Register Visitor</button>
+            <a href="{% url 'visitor_list' %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

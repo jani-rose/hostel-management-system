@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Allocate Room - Hostel Management System{% endblock %}
+{% block page_heading %}Allocate Room{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">Allocate Student to Room {{ room.room_number }}</h2>
+        <p class="text-secondary mb-0">Select a student from the list to assign to this room. (Current occupancy: {{ room.occupancy }}/{{ room.capacity }})</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-4">
+            <label for="id_student" class="form-label">Select Student</label>
+            {{ form.student }}
+            {% if form.student.errors %}
+                <small class="text-danger d-block mt-1">{{ form.student.errors.0 }}</small>
+            {% endif %}
+            <small class="text-secondary d-block mt-2">Only students who are not already in this room will be listed.</small>
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Allocate Student</button>
+            <a href="{% url 'room_detail' room.pk %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

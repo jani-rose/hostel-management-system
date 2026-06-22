@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Update Visitor Record - Hostel Management System{% endblock %}
+{% block page_heading %}Update Visitor Record{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">Modify Visitor Check-in Details</h2>
+        <p class="text-secondary mb-0">Manual adjustments for visitor <strong>{{ object.visitor_name }}</strong></p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_status" class="form-label">Status</label>
+            {{ form.status }}
+            {% if form.status.errors %}
+                <small class="text-danger d-block mt-1">{{ form.status.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_check_in" class="form-label">Check-In Time</label>
+            {{ form.check_in }}
+            {% if form.check_in.errors %}
+                <small class="text-danger d-block mt-1">{{ form.check_in.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_check_out" class="form-label">Check-Out Time</label>
+            {{ form.check_out }}
+            {% if form.check_out.errors %}
+                <small class="text-danger d-block mt-1">{{ form.check_out.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            <a href="{% url 'admin_visitor_list' %}" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

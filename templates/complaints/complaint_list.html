@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My Complaints - Hostel Management System{% endblock %}
+{% block page_heading %}My Complaints{% endblock %}
+
+{% block content %}
+<!-- Filtering card -->
+<div class="custom-card mb-4">
+    <form method="get" action="{% url 'complaint_list' %}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for code, label in categories %}
+                    <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                    <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter Complaints</button>
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary" title="Reset Filters"><i class="fa-solid fa-arrows-rotate"></i></a>
+            <a href="{% url 'complaint_add' %}" class="btn btn-primary" title="Lodge Complaint"><i class="fa-solid fa-plus me-1"></i> Lodge Complaint</a>
+        </div>
+    </form>
+</div>
+
+<!-- Complaints Table -->
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Date Logged</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+            <tr>
+                <td class="fw-bold text-light">{{ complaint.title }}</td>
+                <td>{{ complaint.category }}</td>
+                <td>{{ complaint.description|truncatechars:45 }}</td>
+                <td>{{ complaint.created_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <span class="badge-status badge-status-{{ complaint.status|lower|cut:' ' }}">
+                        {{ complaint.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'complaint_detail' complaint.pk %}" class="btn btn-secondary btn-sm px-3">
+                        <i class="fa-solid fa-eye me-1"></i> View Details
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-circle-check fs-2 text-success mb-3 d-block"></i>
+                    No complaints registered.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Visitors - Hostel Management System{% endblock %}
+{% block page_heading %}Registered Visitors{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-secondary mb-0">Track and manage visitor permissions for your room</p>
+    <a href="{% url 'visitor_add' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Register Visitor
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table custom-table text-light">
+        <thead>
+            <tr>
+                <th>Visitor Name</th>
+                <th>Relationship</th>
+                <th>Phone Number</th>
+                <th>Visit Date</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in visitors %}
+            <tr>
+                <td class="fw-bold text-light">{{ request.visitor_name }}</td>
+                <td>{{ request.relationship }}</td>
+                <td>{{ request.phone }}</td>
+                <td>{{ request.visit_date }}</td>
+                <td>{{ request.check_in|default:"-" }}</td>
+                <td>{{ request.check_out|default:"-" }}</td>
+                <td>
+                    <span class="badge-status badge-status-{{ request.status|lower }}">
+                        {{ request.status }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-secondary py-5">
+                    <i class="fa-solid fa-user-clock fs-2 text-secondary mb-3 d-block"></i>
+                    No visitor records found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

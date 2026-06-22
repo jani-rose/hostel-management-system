@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Room{% else %}Add Room{% endif %} - Hostel Management System{% endblock %}
+{% block page_heading %}{% if object %}Edit Room{% else %}New Room{% endif %}{% endblock %}
+
+{% block content %}
+<div class="custom-card max-width-card" style="max-width: 600px; margin: 0 auto;">
+    
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <h2 class="h5 fw-bold text-light">{% if object %}Modify Room Settings{% else %}Create New Room{% endif %}</h2>
+        <p class="text-secondary mb-0">Define room details and specify the hostel block</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_hostel" class="form-label">Hostel Block</label>
+            {{ form.hostel }}
+            {% if form.hostel.errors %}
+                <small class="text-danger d-block mt-1">{{ form.hostel.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_room_number" class="form-label">Room Number</label>
+            {{ form.room_number }}
+            {% if form.room_number.errors %}
+                <small class="text-danger d-block mt-1">{{ form.room_number.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label for="id_floor" class="form-label">Floor</label>
+            {{ form.floor }}
+            {% if form.floor.errors %}
+                <small class="text-danger d-block mt-1">{{ form.floor.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label for="id_capacity" class="form-label">Student Capacity</label>
+            {{ form.capacity }}
+            {% if form.capacity.errors %}
+                <small class="text-danger d-block mt-1">{{ form.capacity.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top border-secondary d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Save Room</button>
+            {% if object %}
+                <a href="{% url 'room_detail' object.pk %}" class="btn btn-secondary px-4">Cancel</a>
+            {% else %}
+                <a href="{% url 'room_list' %}" class="btn btn-secondary px-4">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+
+</div>
+{% endblock %}
