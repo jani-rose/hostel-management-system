@@ -286,4 +286,6 @@ requirements.txt
 
 ## Author
 
+Jani Rose Lawwellman
+
 Developed as part of Django internship training with a focus on Django Class-Based Views, modular application design, and hostel administration workflows.
